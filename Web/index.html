@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Afterimage | Veronica Flint</title>
+<meta name="description" content="Explore Gaussian splats and a Kirlian-inspired glow on a 3D mesh. A live shader study for WebGL, Unity and Unreal Engine by Veronica Flint.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="lab" aria-labelledby="title">
+<header>
+<h1 id="title">Afterimage</h1>
+<p class="by">A real-time shader by Veronica Flint</p>
+<p class="intro">Break a smooth surface into soft splats of color. Raise the voltage to send fine electric branches along its edges.</p>
+</header>
+<div class="view">
+<div id="stage">
+<div id="poster" role="img" aria-label="Trefoil knot covered in turquoise and peach splats with a violet electrical corona"></div>
+<canvas hidden tabindex="0" aria-label="Interactive 3D sculpture. Drag or use the arrow keys to rotate."></canvas>
+</div>
+<div class="gesture" hidden>Drag to rotate</div>
+<div class="tools" hidden>
+<div class="shapes" role="group" aria-label="Model"><button aria-pressed="true">Knot</button><button aria-pressed="false">Ripple</button><button aria-pressed="false">Sphere</button></div>
+<div class="actions"><button id="play">Pause</button></div>
+</div>
+</div>
+<div class="edit">
+<div class="looks" role="group" aria-label="Material looks">
+<button aria-pressed="false"><span style="--x:0%"></span>Clean</button>
+<button aria-pressed="false"><span style="--x:25%"></span>Splats</button>
+<button aria-pressed="false"><span style="--x:50%"></span>Kirlian</button>
+<button aria-pressed="true"><span style="--x:75%"></span>Fusion</button>
+<button aria-pressed="false"><span style="--x:100%"></span>Ember</button>
+</div>
+<div class="tune" hidden>
+<div class="control"><label for="Intensity">Splat intensity</label><input type="range" id="Intensity" min="0" max="1" step="0.01"><output for="Intensity"></output></div>
+<div class="control"><label for="Density">Density</label><input type="range" id="Density" min="8" max="150" step="1"><output for="Density"></output></div>
+<div class="control"><label for="EdgeWidth">Edge width</label><input type="range" id="EdgeWidth" min="0.1" max="3" step="0.01"><output for="EdgeWidth"></output></div>
+<div class="control"><label for="Voltage">Voltage</label><input type="range" id="Voltage" min="0" max="5" step="0.01"><output for="Voltage"></output></div>
+<div class="control inspect">
+<label for="channel">Output</label>
+<select id="channel">
+<option>Composite</option>
+<option>Splats</option>
+<option>Edge</option>
+<option>Charge</option>
+<option>Coverage</option>
+<option>Emission</option>
+</select>
+</div>
+<details>
+<summary>More controls</summary>
+<div class="control"><label for="Signal">Signal</label><input type="range" id="Signal" min="0" max="1" step="0.01"><output for="Signal"></output></div>
+<div class="control"><label for="Radius">Radius</label><input type="range" id="Radius" min="0.25" max="2" step="0.01"><output for="Radius"></output></div>
+<div class="control"><label for="Stretch">Stretch</label><input type="range" id="Stretch" min="1" max="4" step="0.01"><output for="Stretch"></output></div>
+<div class="control"><label for="Softness">Softness</label><input type="range" id="Softness" min="0" max="1" step="0.01"><output for="Softness"></output></div>
+<div class="control"><label for="Erosion">Erosion</label><input type="range" id="Erosion" min="0" max="1" step="0.01"><output for="Erosion"></output></div>
+<div class="control"><label for="Scatter">Scatter</label><input type="range" id="Scatter" min="0" max="0.2" step="0.001"><output for="Scatter"></output></div>
+<div class="control"><label for="Reach">Reach</label><input type="range" id="Reach" min="0" max="0.32" step="0.001"><output for="Reach"></output></div>
+<div class="control"><label for="Speed">Speed</label><input type="range" id="Speed" min="0" max="4" step="0.01"><output for="Speed"></output></div>
+</details>
+<div class="footerTools"><button id="compare" aria-pressed="false">View clean mesh</button><button id="reset"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>Reset</button></div>
+</div>
+<p class="notice">Choose a look to compare the Unity renders. For live 3D, use a browser with WebGL 2 enabled.</p>
+</div>
+</section>
+<section class="story" aria-labelledby="process">
+<div class="copy">
+<h2 id="process">Where the light gathers</h2>
+<p>Choose <em>Kirlian</em>, then switch the output to <em>Edge</em>. Turn the knot and watch the bright band follow the outline, even inside the loops. The shader uses that band to decide where the electrical glow is strongest.</p>
+</div>
+<figure>
+<img src="unreal.jpg" alt="Three trefoil knots in Unreal Engine. The first has blue and gold splats, the second adds violet filaments, and the third glows electric blue." width="1755" height="900" loading="lazy">
+<figcaption><em>Unreal Engine</em> &nbsp;·&nbsp; Drift, Afterimage and Kirlian</figcaption>
+</figure>
+<div class="copy">
+<p>The color comes from overlapping elliptical marks anchored to the mesh. A second layer scatters tiny quads across the triangles so sparks can reach beyond the surface. Return to <em>Composite</em> and change <em>Reach</em> under <em>More controls</em> to see how far they travel.</p>
+</div>
+</section>
+<footer><span>© 2026 Veronica Flint · MIT License</span><a href="https://github.com/veronicaflint/afterimage-shader" target="_blank" rel="noopener noreferrer">Source and engine projects ↗</a></footer>
+</main>
+<script src="shaders.js"></script>
+<script src="geometry.js"></script>
+<script src="renderer.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

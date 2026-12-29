@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.asset whitespace=-trailing-space
+*.mat whitespace=-trailing-space
+*.meta whitespace=-trailing-space
+*.unity whitespace=-trailing-space
+*.uasset binary
+*.umap binary
+*.unitypackage binary
+*.png binary
+*.jpg binary
+*.webp binary
+/Packages/Afterimage.html linguist-generated=true
+/Web/shaders.js linguist-generated=true
+/Unity/Assets/Study/Knot.asset linguist-generated=true
+/Unity/ProjectSettings/** linguist-generated=true

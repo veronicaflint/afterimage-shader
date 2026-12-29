@@ -1,0 +1,19 @@
+{
+  "looks": [
+    { "name":"Porcelain", "Color":"#DBD7CD", "SplatTint":"#58BEFF", "ArcTint":"#6881FF",
+      "Intensity":0, "Density":58, "Radius":1.0, "Stretch":2, "Softness":0.88, "Scatter":0.06,
+      "EdgeWidth":1.2, "Erosion":0.8, "Voltage":0, "Reach":0.15, "Speed":1 },
+    { "name":"Drift", "Color":"#FFCA87", "SplatTint":"#4677BC", "ArcTint":"#8176FF",
+      "Intensity":1, "Density":53, "Radius":1.04, "Stretch":2.6, "Softness":1, "Scatter":0.097,
+      "EdgeWidth":1.14, "Erosion":0.83, "Voltage":0, "Reach":0.15, "Speed":0.7 },
+    { "name":"Kirlian", "Color":"#30253F", "SplatTint":"#72D7F5", "ArcTint":"#677BFF",
+      "Intensity":0, "Density":58, "Radius":0.9, "Stretch":2, "Softness":0.9, "Scatter":0.04,
+      "EdgeWidth":0.88, "Erosion":0, "Voltage":2.4, "Reach":0.196, "Speed":1.25 },
+    { "name":"Afterimage", "Color":"#FFB178", "SplatTint":"#22AFAF", "ArcTint":"#8C4BFF",
+      "Intensity":0.97, "Density":64, "Radius":0.9, "Stretch":2.17, "Softness":0.97, "Scatter":0.062,
+      "EdgeWidth":0.96, "Erosion":0.75, "Voltage":1.65, "Reach":0.16, "Speed":1 },
+    { "name":"Ember", "Color":"#FFBB65", "SplatTint":"#E94C22", "ArcTint":"#FF643A",
+      "Intensity":1, "Density":84, "Radius":0.81, "Stretch":2.65, "Softness":0.75, "Scatter":0.095,
+      "EdgeWidth":0.84, "Erosion":0.88, "Voltage":2.3, "Reach":0.23, "Speed":1.55 }
+  ]
+}

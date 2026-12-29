@@ -1,0 +1,90 @@
+:root{color-scheme:dark;--paper:#fffaf1;--gold:#e3c395;--soft:#c4c1c4;--base:#000;--rule:#353336;--looks:url('looks.jpg')}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--paper);font:20px/1.49 Georgia,'Times New Roman',serif}
+main{max-width:1060px;margin:auto;padding:38px 24px 32px}
+h1,h2,p,figure{margin:0;font-weight:400}
+h1{font-size:clamp(52px,7.4vw,75px);line-height:1.05;letter-spacing:-.047em}
+h2{font-size:clamp(32px,4.7vw,49px);line-height:1.16;letter-spacing:-.036em}
+button,input{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button{border:none;background:none;padding:0;border-radius:0}
+button:hover,button[aria-pressed=true]{color:var(--gold)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.lab{display:grid;grid-template-columns:54% 46%;grid-template-areas:"view head" "view edit";align-items:start;grid-template-rows:auto 1fr}
+header{grid-area:head;align-self:start}
+header,.edit{padding:0 18px 0 22px}
+.by{color:var(--gold);font-size:19px;line-height:1.36;font-style:italic;margin:9px 0 19px}
+.intro{font-size:21px;line-height:1.42;max-width:38ch}
+.view{grid-area:view;min-width:0;position:sticky;top:8px;align-self:start}
+#stage{position:relative;isolation:isolate;aspect-ratio:1/1.04}
+#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse closest-side,#151123,black)}
+canvas,#poster{position:absolute;inset:0;display:block;width:100%;height:100%}
+canvas{touch-action:pan-y;cursor:grab;outline-offset:-2px}
+canvas:active{cursor:grabbing}
+#poster{height:auto;aspect-ratio:1;top:2%;background:var(--looks) 75% center/500% auto no-repeat;mask-image:radial-gradient(ellipse,#000 57%,transparent 73%)}
+button,.tune,.tools,.gesture,figcaption,.notice{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.gesture{margin:-14px 0 8px;text-align:center;color:var(--soft);font-size:13px;position:relative;pointer-events:none}
+.tools,.shapes,.actions,.looks,.control,.footerTools{display:flex;align-items:center}
+.tools{justify-content:center;gap:25px}.shapes,.actions{gap:19px}
+.tools button,.footerTools button{padding:8px 0}
+.actions{border-left:1px solid var(--rule);padding-left:24px}
+#play{display:flex;align-items:center;gap:8px;min-width:68px}
+#play:before{content:"";width:5px;height:12px;border:solid currentColor;border-width:0 2px}
+#play.stopped:before{width:0;height:0;border:6px solid transparent;border-left:9px solid;border-right:none}
+.edit{grid-area:edit;align-self:start;margin-top:21px}
+.looks{gap:8px;justify-content:space-between}
+.looks button{min-width:0;flex:1;font-size:13px;padding-bottom:7px;border-bottom:2px solid transparent}
+.looks button[aria-pressed=true]{border-color:var(--gold)}
+.looks span{display:block;aspect-ratio:1;margin-bottom:5px;background-image:var(--looks);background-size:500% 100%;background-position:var(--x) 50%}
+.tune{margin-top:16px}
+.control{gap:14px;min-height:37px}
+.control label{width:95px;flex-shrink:0}
+output{font-variant-numeric:tabular-nums;text-align:right;color:var(--soft);min-width:40px}
+input[type=range]{-webkit-appearance:none;appearance:none;margin:0;background:transparent;min-width:0;flex:1;width:100%;height:32px;touch-action:pan-y}
+input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--gold) var(--fill),#454349 var(--fill));height:2px}
+input::-moz-range-track{background:linear-gradient(to right,var(--gold) var(--fill),#454349 var(--fill));height:2px}
+input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;border-radius:50%;width:14px;height:14px;margin-top:-6px;background:var(--paper)}
+input::-moz-range-thumb{background:var(--paper);border:0;width:14px;height:14px;border-radius:50%}
+.footerTools{justify-content:space-between;margin-top:11px}
+.footerTools button{color:var(--gold);font-size:14px;line-height:1.4}
+.footerTools button:hover{text-decoration:underline;text-underline-offset:4px}
+#compare{border:1px solid #72624b;padding:9px 14px}
+#compare[aria-pressed=true]{background:var(--gold);color:#101011}
+#reset{display:flex;gap:6px;align-items:center}
+.notice{color:var(--soft);margin-top:15px}
+[hidden]{display:none!important}
+a{color:var(--gold);text-underline-offset:4px}
+.story{margin:58px auto 0}
+.copy{max-width:790px;margin:auto;padding:0 12px}
+.story h2{margin-bottom:15px}
+.story p{margin-top:14px}
+.story figure{margin:18px auto 27px}
+.story img{width:100%;height:auto;display:block}
+figcaption{font-size:14px;color:var(--soft);text-align:center;margin:11px auto 0;padding:0 8px}
+figcaption em{color:var(--gold);font:italic 17px Georgia,serif}
+details{border-top:1px solid var(--rule);margin-top:10px}
+summary{color:var(--gold);padding:13px 0;cursor:pointer}
+summary:hover,summary:focus-visible{color:var(--paper)}
+details[open] summary{margin-bottom:1px}
+.control select{flex:1;min-width:0;padding:7px;border-radius:0;border:1px solid var(--rule);background:#101013;font:inherit;color:var(--paper)}
+.inspect{margin-top:4px}
+.footerTools{margin-top:5px}
+footer{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;border-top:1px solid var(--rule);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--soft);margin-top:44px;padding-top:20px}
+@media(max-width:860px){
+.view{position:static;align-self:stretch}
+main{max-width:560px;padding:20px 12px 24px}
+.lab{display:flex;flex-direction:column;align-items:stretch}
+header,.edit{padding:0;align-self:stretch}
+.by{font-size:16px;margin:5px 0 12px}
+.intro{font-size:17px}
+#stage{max-width:440px;margin:auto}
+.gesture{font-size:12px;margin:-3px 0 2px}
+.tools{gap:12px}.tools button{font-size:13px}.actions{padding-left:12px}.shapes{gap:16px}
+.edit{margin-top:12px}
+.looks{gap:4px}.looks button{font-size:clamp(11px,3.8vw,13px)}
+.control{gap:8px;font-size:13px;min-height:37px}.control label{width:91px}
+.tune{margin-top:10px}.footerTools{margin-top:7px}
+#compare{padding:9px}
+.story{font-size:17px;line-height:1.5;margin-top:39px}
+.copy{padding:0}.story figure{margin:18px auto 22px}
+figcaption{font-size:13px}figcaption em{font-size:15px}
+}
