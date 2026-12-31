@@ -10,7 +10,7 @@ float AI_AngleWeight(float3 n, float3 v, float width)
 
 float3 AI_AirOffset(float2 uv, float2 seed, float3 n, float3 v, float span,
                     float density, float radius, float stretch, float scatter,
-                    float reach, float speed, float seconds)
+                    float reach, float speed, float seconds, float pointMix)
 {
     n = normalize(n);
     v = normalize(v);
@@ -27,11 +27,17 @@ float3 AI_AirOffset(float2 uv, float2 seed, float3 n, float3 v, float span,
     {
         float s, c;
         sincos(phase, s, c);
-        float3 major = (c * across + s * outward) * max(1.0, stretch);
+        float3 axis = c * across + s * outward;
+        float3 major = axis * max(1.0, stretch);
         float3 minor = (c * outward - s * across);
         float size = radius * lerp(.17, .85, rnd*rnd) / max(8.0, density);
         float lift = scatter * seed.y*seed.y*seed.y * (.84 + .16*sin(seconds*speed + phase));
         offset = (xy.x * major + xy.y * minor) * size + n*lift;
+        // Contract the drifting splat onto the actual triangle sample.
+        // Keep its disc circular and attached even while the corona moves.
+        float dotSize = .0035 * clamp(radius, .6, 1.45) * (.76 + .5 * seed.y);
+        float3 disc = (xy.x * axis + xy.y * minor) * dotSize;
+        offset = lerp(offset, disc, 1.0 - (1.0-pointMix)*(1.0-pointMix));
     }
     else
     {
@@ -52,7 +58,8 @@ float AI_Walk(float t, float seed)
 
 float3 AI_AirLight(float2 uv, float2 seed, float3 n, float3 v, float3 control,
                    float3 splatTint, float3 arcTint, float signal, float intensity,
-                   float softness, float edgeWidth, float voltage, float speed, float seconds)
+                   float softness, float edgeWidth, float voltage, float speed, float seconds,
+                   float pointCloud, float density)
 {
     float edge = AI_AngleWeight(normalize(n),normalize(v),edgeWidth) * saturate(control.b);
     float2 xy = uv*2.0 - 1.0;
@@ -67,6 +74,12 @@ float3 AI_AirLight(float2 uv, float2 seed, float3 n, float3 v, float3 control,
         float sparkle = .13 + 2.35*pow(rnd,9.0);
         float3 tint = lerp(splatTint, float3(.91,.98,1.0), .33*rnd*rnd);
         light = w * tint * sparkle * (.032 + edge*.071) * saturate(intensity*control.r);
+        // Thin a fixed set of samples instead of drawing a new random cloud.
+        float keep = saturate((density / 115.0 - seed.x / .55) * 24.0 + .5);
+        float disc = 1.0 - smoothstep(.15, .55, dot(xy,xy));
+        float facing = saturate(dot(normalize(n),normalize(v)));
+        float3 dots = tint * disc * keep * (.12 + .88*facing + .45*edge) * (.35 + .75*rnd);
+        light = lerp(light, dots * saturate(control.r), saturate(pointCloud) * saturate(signal));
     }
     else
     {

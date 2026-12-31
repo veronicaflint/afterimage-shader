@@ -33,12 +33,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Brush: 0.16
+    - _City: 0
     - _Clock: -1
     - _Density: 64
     - _EdgeWidth: 0.96
     - _Erosion: 0.75
+    - _GaussianEdge: 0
     - _Intensity: 0.97
+    - _Layer: 0
     - _Output: 0
+    - _PointCloud: 0
     - _Radius: 0.9
     - _Reach: 0.16
     - _Scatter: 0.062
@@ -47,10 +52,15 @@ Material:
     - _Span: 1
     - _Speed: 1
     - _Stretch: 2.17
+    - _Style: 0
     - _Voltage: 1.65
     m_Colors:
     - _ArcTint: {r: 0.54901963, g: 0.29411766, b: 1, a: 1}
     - _Color: {r: 1, g: 0.69411767, b: 0.47058824, a: 1}
+    - _Hit0: {r: 0, g: 0, b: 0, a: 0}
+    - _Hit1: {r: 0, g: 0, b: 0, a: 0}
+    - _Hit2: {r: 0, g: 0, b: 0, a: 0}
+    - _Pressure: {r: 0, g: 0, b: 0, a: 0}
     - _SplatTint: {r: 0.13333334, g: 0.6862745, b: 0.6862745, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

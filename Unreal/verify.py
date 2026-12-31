@@ -21,7 +21,11 @@ def main():
     e = u.MaterialEditingLibrary
     materials = [u.load_asset(air.FOLDER+'/M_Afterimage'+s) for s in ('','_Air')]
     keys = set.intersection(*(set(e.get_scalar_parameter_names(m)) for m in materials))
-    assert len(keys) >= 10
+    assert {'PointCloud', 'Signal', 'Density', 'Output', 'Style', 'City', 'Clock', 'Brush'} <= set(map(str, keys))
+    assert {'GaussianEdge', 'Layer'} <= set(map(str, e.get_scalar_parameter_names(materials[1])))
+    for mat in materials:
+        assert {'Hit0', 'Hit1', 'Hit2', 'Pressure'} <= set(map(str, e.get_vector_parameter_names(mat)))
+    assert len(keys) >= 12
     for preset in json.loads((root.parent/'Presets.json').read_text())['looks']:
         name = preset['name']
         pair = [u.load_asset(air.FOLDER+'/MI_'+name+s) for s in ('','_Air')]
@@ -35,6 +39,7 @@ def main():
     assert air.dynamic(u.load_asset(air.FOLDER+'/SM_Knot')).get_triangle_count() == 23040
     assert air.dynamic(u.load_asset(air.FOLDER+'/SM_Knot_Air')).get_triangle_count() == 52000
     assert u.EditorAssetLibrary.does_asset_exist(air.FOLDER+'/Study')
+    assert u.EditorAssetLibrary.does_asset_exist(air.FOLDER+'/Interactive')
     u.log('Afterimage | Study assets passed')
 
 

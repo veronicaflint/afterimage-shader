@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Afterimage | Veronica Flint</title>
-<meta name="description" content="Explore Gaussian splats and a Kirlian-inspired glow on a 3D mesh. A live shader study for WebGL, Unity and Unreal Engine by Veronica Flint.">
+<meta name="description" content="Blend Gaussian splats, a point cloud and a Kirlian-inspired glow on a 3D mesh. A live shader study for WebGL, Unity and Unreal Engine by Veronica Flint.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,16 +14,20 @@
 <header>
 <h1 id="title">Afterimage</h1>
 <p class="by">A real-time shader by Veronica Flint</p>
-<p class="intro">Break a smooth surface into soft splats of color. Raise the voltage to send fine electric branches along its edges.</p>
+<p class="intro">Explore a street corner in splats of light. Switch on a point cloud and push the dots away with your fingertips.</p>
 </header>
 <div class="view">
 <div id="stage">
 <div id="poster" role="img" aria-label="Trefoil knot covered in turquoise and peach splats with a violet electrical corona"></div>
 <canvas hidden tabindex="0" aria-label="Interactive 3D sculpture. Drag or use the arrow keys to rotate."></canvas>
 </div>
-<div class="gesture" hidden>Drag to rotate</div>
+<div class="gesture" hidden>
+<div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="fit" aria-label="Reset camera">100%</button><button id="in" aria-label="Zoom in">+</button></div>
+<span id="hint">Drag to orbit</span>
+<div class="motion"><button id="orbit" aria-pressed="true">Orbit</button><button id="push" aria-pressed="false">Push</button></div>
+</div>
 <div class="tools" hidden>
-<div class="shapes" role="group" aria-label="Model"><button aria-pressed="true">Knot</button><button aria-pressed="false">Ripple</button><button aria-pressed="false">Sphere</button></div>
+<div class="shapes" role="group" aria-label="Model"><button aria-pressed="true">Knot</button><button aria-pressed="false">Ripple</button><button aria-pressed="false">Sphere</button><button aria-pressed="false">Street</button></div>
 <div class="actions"><button id="play">Pause</button></div>
 </div>
 </div>
@@ -36,10 +40,24 @@
 <button aria-pressed="false"><span style="--x:100%"></span>Ember</button>
 </div>
 <div class="tune" hidden>
+<div class="study" hidden role="group" aria-label="Street edge comparison">
+<span>Edge study</span>
+<button aria-pressed="false" title="Thin rim and no extra Gaussian reach">Baseline</button>
+<button aria-pressed="false" title="Extend the splats beyond the buildings">Gaussian</button>
+<button aria-pressed="false" title="Broaden the band of light on the buildings">Rim</button>
+</div>
 <div class="control"><label for="Intensity">Splat intensity</label><input type="range" id="Intensity" min="0" max="1" step="0.01"><output for="Intensity"></output></div>
-<div class="control"><label for="Density">Density</label><input type="range" id="Density" min="8" max="150" step="1"><output for="Density"></output></div>
-<div class="control"><label for="EdgeWidth">Edge width</label><input type="range" id="EdgeWidth" min="0.1" max="3" step="0.01"><output for="EdgeWidth"></output></div>
+<div class="control"><label for="GaussianEdge">Gaussian edge</label><input type="range" id="GaussianEdge" min="0" max="1" step="0.01" aria-describedby="edge-note"><output for="GaussianEdge"></output></div>
+<div class="control"><label for="EdgeWidth">Edge width</label><input type="range" id="EdgeWidth" min="0.1" max="3" step="0.01" aria-describedby="edge-note"><output for="EdgeWidth"></output></div>
+<p id="edge-note" class="caption">Gaussian edge spreads splats out into the air. Edge width broadens the glow on the surface.</p>
 <div class="control"><label for="Voltage">Voltage</label><input type="range" id="Voltage" min="0" max="5" step="0.01"><output for="Voltage"></output></div>
+<div class="control"><label for="Density">Density</label><input type="range" id="Density" min="8" max="150" step="1"><output for="Density"></output></div>
+<div class="control"><label for="PointCloud">Point cloud</label><input type="range" id="PointCloud" min="0" max="1" step="0.01"><output for="PointCloud"></output></div>
+<div class="styles" role="group" aria-label="Point cloud style">
+<button aria-pressed="true">Original</button><button aria-pressed="false">LiDAR</button><button aria-pressed="false">Kinect v1</button><button aria-pressed="false">ToF</button>
+</div>
+<p class="caption" id="sensor-note" aria-live="polite"></p>
+<div class="scan" hidden><span id="count"></span><button id="rescan">Rescan view</button></div>
 <div class="control inspect">
 <label for="channel">Output</label>
 <select id="channel">
@@ -49,6 +67,7 @@
 <option>Charge</option>
 <option>Coverage</option>
 <option>Emission</option>
+<option>Points</option>
 </select>
 </div>
 <details>
@@ -70,20 +89,22 @@
 <section class="story" aria-labelledby="process">
 <div class="copy">
 <h2 id="process">Where the light gathers</h2>
-<p>Choose <em>Kirlian</em>, then switch the output to <em>Edge</em>. Turn the knot and watch the bright band follow the outline, even inside the loops. The shader uses that band to decide where the electrical glow is strongest.</p>
+<p>Choose <em>Street</em> and switch between <em>Baseline</em>, <em>Gaussian</em> and <em>Rim</em>. Watch the water tower and the gaps between buildings. All three views hold splat intensity at 72%. Gaussian edge sends the splats farther from the walls. Edge width lets the glow travel across a roof as you turn the block.</p>
 </div>
 <figure>
 <img src="unreal.jpg" alt="Three trefoil knots in Unreal Engine. The first has blue and gold splats, the second adds violet filaments, and the third glows electric blue." width="1755" height="900" loading="lazy">
 <figcaption><em>Unreal Engine</em> &nbsp;·&nbsp; Drift, Afterimage and Kirlian</figcaption>
 </figure>
 <div class="copy">
-<p>The color comes from overlapping elliptical marks anchored to the mesh. A second layer scatters tiny quads across the triangles so sparks can reach beyond the surface. Return to <em>Composite</em> and change <em>Reach</em> under <em>More controls</em> to see how far they travel.</p>
+<p>The sensor views are artistic simulations. Each takes a depth sample from your current angle. Orbit to see the gaps behind the first surfaces the scanner saw, then choose <em>Rescan view</em> to capture a different side. Switch to <em>Push</em> and drag through the points. Each one remembers where it came from.</p>
 </div>
 </section>
 <footer><span>© 2026 Veronica Flint · MIT License</span><a href="https://github.com/veronicaflint/afterimage-shader" target="_blank" rel="noopener noreferrer">Source and engine projects ↗</a></footer>
 </main>
 <script src="shaders.js"></script>
 <script src="geometry.js"></script>
+<script src="street.js"></script>
+<script src="scan.js"></script>
 <script src="renderer.js"></script>
 <script src="demo.js"></script>
 </body>

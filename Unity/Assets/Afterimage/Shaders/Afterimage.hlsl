@@ -55,19 +55,20 @@ float AI_Noise(float3 q)
     return lerp(w.x, w.y, t.x);
 }
 
-void Afterimage_float(
+void AfterimagePoints_float(
     float3 PositionOS, float3 NormalWS, float3 ViewWS, float3 Source, float3 Control,
     float3 SplatTint, float3 ArcTint, float Span, float Signal, float Intensity,
     float Density, float Radius, float Stretch, float Softness, float EdgeWidth,
-    float Erosion, float Voltage, float Speed, float Seconds,
+    float Erosion, float Voltage, float Speed, float Seconds, float PointCloud,
     out float3 Pigment, out float3 Emission, out float Splats, out float Edge,
-    out float Charge, out float Coverage)
+    out float Charge, out float Coverage, out float Points)
 {
     float3 n = normalize(NormalWS);
     float3 v = normalize(ViewWS);
     float3 p = PositionOS / max(.0001, Span);
     float drive = saturate(Signal);
     float mixS = saturate(Intensity * saturate(Control.r)) * drive;
+    float mixP = saturate(PointCloud) * saturate(Control.r) * drive;
     float mixK = max(0.0, Voltage) * saturate(Control.g) * drive;
     float facing = abs(dot(n, v));
     Edge = pow(saturate(1.0 - facing), 1.0 / max(.05, EdgeWidth)) * saturate(Control.b);
@@ -92,7 +93,46 @@ void Afterimage_float(
     float discharge = (.11 + .68*flow*flow + .92*threads) * (1.0 + .42*mixS*field.z);
     Charge = mixK * (Edge * discharge + sqrt(Edge) * threads * .21);
     float3 ion = lerp(ArcTint, float3(.72,.95,1), saturate(.52 * Charge));
-    Emission = ion * Charge + mixS * (tone * (.19 * field.z + .13 * fine.x) + .23 * SplatTint * Edge * Splats);
+    float3 glow = mixS * (tone * (.19 * field.z + .13 * fine.x) + .23 * SplatTint * Edge * Splats);
+
+    // Slice a field of small spheres. Each centre stays inside its own cell,
+    // so one lookup suffices and moving the camera never reseeds the dots.
+    float3 cell = q * 1.58 + 57.7;
+    float3 seed = AI_Random(floor(cell));
+    float dist = length(frac(cell) - .5 - .36 * (seed - .5));
+    float radius = clamp(.255 * Radius, .14, .30) * (.82 + .24 * seed.y);
+    float footprint = min(length(ddx(cell)), length(ddy(cell)));
+    float aa = clamp(.55 * footprint, .015, .17);
+    float farFade = smoothstep(.50, 1.25, footprint);
+    float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, dist);
+    float mean = 4.18879 * radius * radius * radius;
+    Points = lerp(dotMask, mean, farFade);
+
+    // Retreat into the points progressively instead of clipping the entire
+    // mesh at 50%. Resolve subpixel dots to their mean light at a distance.
+    float limit = radius + .68 * (1.0 - mixP);
+    float islands = 1.0 - smoothstep(limit - aa, limit + aa, dist);
+    Coverage = lerp(Coverage, lerp(islands, 1.0, farFade), smoothstep(0.0, .55, mixP));
+    float3 tint = lerp(SplatTint, Source, seed.z * (.32 + .55 * mixS));
+    float3 dots = tint * Points * (.54 + .92 * seed.x + .68 * Edge);
+    Pigment = lerp(Pigment, tint * Points, mixP);
+    Emission = ion * Charge + lerp(glow, dots, mixP);
+}
+
+// Preserve the original six-output Shader Graph node and port order.
+void Afterimage_float(
+    float3 PositionOS, float3 NormalWS, float3 ViewWS, float3 Source, float3 Control,
+    float3 SplatTint, float3 ArcTint, float Span, float Signal, float Intensity,
+    float Density, float Radius, float Stretch, float Softness, float EdgeWidth,
+    float Erosion, float Voltage, float Speed, float Seconds,
+    out float3 Pigment, out float3 Emission, out float Splats, out float Edge,
+    out float Charge, out float Coverage)
+{
+    float unusedPoints;
+    AfterimagePoints_float(PositionOS, NormalWS, ViewWS, Source, Control, SplatTint, ArcTint,
+        Span, Signal, Intensity, Density, Radius, Stretch, Softness, EdgeWidth,
+        Erosion, Voltage, Speed, Seconds, 0.0, Pigment, Emission, Splats, Edge,
+        Charge, Coverage, unusedPoints);
 }
 
 // A small studio lighting rig for the ready-to-use unlit materials. In a

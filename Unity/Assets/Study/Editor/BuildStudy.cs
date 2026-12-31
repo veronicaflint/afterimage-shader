@@ -13,7 +13,7 @@ namespace Afterimage.Study
         [Serializable] class Look
         {
             public string name = "", Color = "", SplatTint = "", ArcTint = "";
-            public float Intensity = 0, Density = 0, Radius = 0, Stretch = 0, Softness = 0, Scatter = 0;
+            public float Intensity = 0, PointCloud = 0, GaussianEdge = 0, Density = 0, Radius = 0, Stretch = 0, Softness = 0, Scatter = 0;
             public float EdgeWidth = 0, Erosion = 0, Voltage = 0, Reach = 0, Speed = 0;
         }
 
@@ -200,8 +200,12 @@ namespace Afterimage.Study
                 air.enabled = false;
                 Frame("Surface");
                 air.enabled = true;
-                for (int i=1;i<=5;i++) { material.SetFloat("_Output",i); Frame("Output"+i); }
+                for (int i=1;i<=6;i++) { material.SetFloat("_Output",i); Frame("Output"+i); }
                 material.SetFloat("_Output",0);
+                material.SetFloat("_PointCloud",.5f);
+                Frame("PointMix");
+                material.SetFloat("_PointCloud",1);
+                Frame("PointCorona");
                 material.SetFloat("_Signal",0);
                 Frame("Bypass");
                 byte[] clean = tex.GetRawTextureData();
@@ -213,6 +217,17 @@ namespace Afterimage.Study
                 material.SetTexture("_Control",Texture2D.whiteTexture);
                 material.SetFloat("_Intensity",0);
                 material.SetFloat("_Voltage",0);
+                Frame("PointCloud");
+                byte[] cloud = tex.GetRawTextureData();
+                if (clean.SequenceEqual(cloud) || cloud.Max() < 90)
+                    throw new Exception("Point cloud must work without splats or voltage.");
+                air.enabled = false;
+                Frame("PointSurface");
+                byte[] pointSurface = tex.GetRawTextureData();
+                if (pointSurface.Max() < 90 || clean.SequenceEqual(pointSurface) || cloud.SequenceEqual(pointSurface))
+                    throw new Exception("Check the point field and Air samples.");
+                air.enabled = true;
+                material.SetFloat("_PointCloud",0);
                 Frame("Zero");
                 if (!clean.SequenceEqual(tex.GetRawTextureData()))
                     throw new Exception("Zero signal did not match the unmodified base.");

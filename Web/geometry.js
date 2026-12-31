@@ -4,6 +4,10 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const mult=(a,s)=>a.map(v=>v*s);
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 const norm=v=>mult(v,1/(Math.hypot(...v)||1));
+function studioCamera(i,yaw,pitch,zoom){
+  return camera(yaw,pitch,3.45*zoom,0,i===0?-.012:0)
+}
+function studioMesh(i){return shape(i)}
 // Use the same dimensions as StudyMeshes.cs. All coordinates are in metres.
 function shape(index){
   const tube=index!==2;
@@ -29,8 +33,8 @@ function shape(index){
   return [p,q,n]
 }
 // Stratify samples by triangle area so denser topology does not brighten the image.
-function geometry([p,q,n],count){
-  const vertices=new Float32Array(p.length*6),tri=new Uint16Array(q.length*6);
+function geometry([p,q,n,paint],count){
+  const vertices=new Float32Array(p.length*6),tri=new (p.length>65535?Uint32Array:Uint16Array)(q.length*6);
   p.forEach((v,i)=>{vertices.set(v,6*i);vertices.set(n[i],6*i+3)});
   q.forEach(([a,b,c,d],i)=>tri.set([a,b,d,d,b,c],6*i));
   const cdf=[];let total=0,seed=22;
@@ -47,5 +51,5 @@ function geometry([p,q,n],count){
     for(let k=0;k<6;k++)cloud[i*8+k]=vertices[a+k]*x+vertices[b+k]*y+vertices[c+k]*z;
     cloud[i*8+6]=rng();cloud[i*8+7]=rng()
   }
-  return {vertices,tri,cloud}
+  return {vertices,tri,cloud,paint}
 }

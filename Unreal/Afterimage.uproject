@@ -3,7 +3,11 @@
   "EngineAssociation": "5.9",
   "Category": "Rendering",
   "Description": "Afterimage | Gaussian surfaces and electrical corona",
+  "Modules": [
+    { "Name": "Afterimage", "Type": "Runtime", "LoadingPhase": "Default" }
+  ],
   "Plugins": [
+    { "Name": "ProceduralMeshComponent", "Enabled": true },
     { "Name": "PythonScriptPlugin", "Enabled": true },
     { "Name": "EditorScriptingUtilities", "Enabled": true },
     { "Name": "GeometryScripting", "Enabled": true },

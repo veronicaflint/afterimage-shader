@@ -12,16 +12,24 @@ E = u.EditorAssetLibrary
 PROP = u.MaterialProperty
 PARAMS = {
     'Span': ('01   Input', .01, 20), 'Signal': ('01   Input', 0, 1),
-    'Color': ('01   Input',), 'SplatTint': ('02   Gaussian splats',),
-    'Intensity': ('02   Gaussian splats', 0, 1), 'Density': ('02   Gaussian splats', 8, 150),
-    'Radius': ('02   Gaussian splats', .25, 2), 'Stretch': ('02   Gaussian splats', 1, 4),
-    'Softness': ('02   Gaussian splats', 0, 1), 'Scatter': ('02   Gaussian splats', 0, .2),
+    'Color': ('01   Input',), 'SplatTint': ('02   Splats and points',),
+    'Intensity': ('02   Splats and points', 0, 1), 'PointCloud': ('02   Splats and points', 0, 1),
+    'GaussianEdge': ('02   Splats and points', 0, 1),
+    'Density': ('02   Splats and points', 8, 150), 'Radius': ('02   Splats and points', .25, 2),
+    'Stretch': ('02   Splats and points', 1, 4), 'Softness': ('02   Splats and points', 0, 1),
+    'Scatter': ('02   Splats and points', 0, .2),
     'EdgeWidth': ('03   Edge', .1, 3), 'Erosion': ('03   Edge', 0, 1),
     'ArcTint': ('04   Kirlian corona',), 'Voltage': ('04   Kirlian corona', 0, 5),
     'Reach': ('04   Kirlian corona', 0, .32), 'Speed': ('04   Kirlian corona', 0, 4),
-    'Output': ('05   Channels', 0, 5)
+    'Output': ('05   Channels', 0, 6),
+    'Layer': ('06   Study', 0, 2), 'Style': ('06   Study', 0, 3),
+    'City': ('06   Study', 0, 1), 'Clock': ('06   Study', -1, 120),
+    'Brush': ('06   Study', 0, 1),
+    'Hit0': ('06   Study',), 'Hit1': ('06   Study',), 'Hit2': ('06   Study',),
+    'Pressure': ('06   Study',)
 }
-DEFAULT = dict(LOOKS[3], Span=1., Signal=1., Output=0.)
+DEFAULT = dict(LOOKS[3], Span=1., Signal=1., Output=0., GaussianEdge=0., City=0., Clock=-1.,
+               Layer=0., Style=0., Brush=.16, Hit0='#000000', Hit1='#000000', Hit2='#000000', Pressure='#000000')
 
 
 def colour(value):
@@ -74,6 +82,8 @@ class Graph:
         return set_props(expr, **props)
 
     def control(self, key, x, y):
+        if key in self.used:
+            return self.used[key]
         group, *limits = PARAMS[key]
         attrs = dict(group=group, parameter_name=key, sort_priority=list(PARAMS).index(key))
         if limits:
@@ -93,7 +103,8 @@ class Graph:
 
     def custom(self, title, x, y, source, code, inputs, params, outputs=()):
         # Embed the common code in the asset. A migrated material needs no shader directory mapping.
-        expr = self.node('Custom', x, y, description=title, preamble=(HLSL / source).read_text(),
+        shared = (HLSL / source).read_text() + '\n' + (HLSL / 'Interaction.hlsl').read_text()
+        expr = self.node('Custom', x, y, description=title, preamble=shared,
                          code=code.strip(), output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
                          inputs=[])
         for k in list(inputs) + params.split():
@@ -131,25 +142,33 @@ def surface():
     g = Graph('M_Afterimage', False)
     inputs = dict(Local=g.node('LocalPosition',-1140,-1160), N=g.node('PixelNormalWS',-1140,-1020),
                   V=g.node('CameraVectorWS',-1140,-900), Seconds=g.node('Time',-1140,-765),
-                  Base=g.texture('BaseMap',-1230,-635), Mask=g.texture('Control',-1230,-300))
+                  Base=g.texture('BaseMap',-1230,-635), Mask=g.texture('Control',-1230,-300),
+                  World=g.node('WorldPosition',-1500,-1160), Paint=g.node('VertexColor',-1500,-970))
     code = """
 float3 n = aiN.yzx;
 float3 v = aiV.yzx;
-Afterimage_float(aiLocal.yzx * .01, n, v, aiBase.rgb * aiColor.rgb, aiMask.rgb,
-    aiSplatTint.rgb, aiArcTint.rgb, aiSpan, aiSignal, aiIntensity, aiDensity, aiRadius,
-    aiStretch, aiSoftness, aiEdgeWidth, aiErosion, aiVoltage, aiSpeed, aiSeconds,
-    Pigment, Emission, Splats, Edge, Charge, Coverage);
+float3 source = aiCity>.5 ? aiPaint.rgb : aiBase.rgb * aiColor.rgb;
+float mixP=saturate(aiPointCloud)*saturate(aiSignal);
+AfterimagePoints_float(aiLocal.yzx * .01, n, v, source, aiMask.rgb,
+    aiSplatTint.rgb, aiArcTint.rgb, aiSpan, aiSignal, aiIntensity, aiDensity*(aiCity>.5?1.82:1.), aiRadius,
+    aiStretch, aiSoftness, aiEdgeWidth, aiErosion, aiVoltage*(aiCity>.5?.41:1.), aiSpeed, aiClock<0?aiSeconds:aiClock,
+    aiPointCloud, Pigment, Emission, Splats, Edge, Charge, Coverage, Points);
+float3 kick=AI_Impulse(aiWorld*.01,aiBrush,aiHit0,aiHit1,aiHit2,aiPressure);
+Coverage=AI_DotCoverage(Coverage,mixP,aiStyle,Splats,aiLocal*.01,kick,aiBrush);
 if (aiOutput > .5) {
+    if (aiOutput>5.5 && aiStyle>.5) { Coverage=0; return 0; }
     float value = Coverage;
     Coverage = 1;
     return aiOutput < 1.5 ? Splats.xxx : aiOutput < 2.5 ? Edge.xxx :
-        aiOutput < 3.5 ? Charge.xxx : aiOutput < 4.5 ? value.xxx : Emission;
+        aiOutput < 3.5 ? Charge.xxx : aiOutput < 4.5 ? value.xxx :
+        aiOutput < 5.5 ? Emission : Points.xxx;
 }
+if(aiCity>.5) return lerp(Pigment,source,.38*aiSignal*aiIntensity*(1.-mixP))+Emission*.78;
 return AI_Studio(Pigment,n,v,Emission);
 """
     out = g.custom('Afterimage  /  surface', -525, -290, 'Afterimage.hlsl', code, inputs,
-                   'Color Span Signal SplatTint Intensity Density Radius Stretch Softness EdgeWidth Erosion ArcTint Voltage Speed Output',
-                   [('Pigment',3),('Emission',3),('Splats',1),('Edge',1),('Charge',1),('Coverage',1)])
+                   'Color Span Signal SplatTint Intensity PointCloud Density Radius Stretch Softness EdgeWidth Erosion ArcTint Voltage Speed Output City Style Clock Brush Hit0 Hit1 Hit2 Pressure',
+                   [('Pigment',3),('Emission',3),('Splats',1),('Edge',1),('Charge',1),('Coverage',1),('Points',1)])
     wire(out, PROP.MP_EMISSIVE_COLOR)
     wire(out, PROP.MP_OPACITY_MASK, 'Coverage')
     g.finish()
@@ -159,26 +178,32 @@ def atmosphere():
     g = Graph('M_Afterimage_Air', True)
     view = g.node('Subtract',-1220,830)
     connect(g.node('CameraPositionWS',-1530,775), view, 'A')
-    connect(g.node('WorldPosition',-1530,925), view, 'B')
+    world = g.node('WorldPosition',-1530,925)
+    connect(world, view, 'B')
     # Expand small tangent-space quads in world space. UE works in centimetres.
     pos = g.custom('Afterimage  /  expand samples',-520,1200,'Air.hlsl', """
-return AI_AirOffset(aiUV,aiSeed,aiN,aiV,100.0*aiSpan,aiDensity,aiRadius,aiStretch,
-    aiScatter,aiReach,aiSpeed,aiSeconds);
+float seconds=aiClock<0?aiSeconds:aiClock;
+float3 base=AI_AirOffset(aiUV,aiSeed,aiN,aiV,aiSpan*(aiCity>.5?.49:1.),aiDensity,aiRadius,aiStretch,
+    aiScatter,aiReach,aiSpeed,seconds,saturate(aiPointCloud)*saturate(aiSignal));
+float3 kick=AI_Impulse(aiWorld*.01,aiBrush,aiHit0,aiHit1,aiHit2,aiPressure);
+return 100.*AI_DisplayOffset(base,aiUV,aiSeed,aiN,aiV,aiSpan,aiLayer,aiGaussianEdge,
+    aiStyle,aiCity,seconds*aiSpeed,kick);
 """, dict(UV=g.node('TextureCoordinate',-1260,500,coordinate_index=0),
           Seed=g.node('TextureCoordinate',-1260,610,coordinate_index=1),
-          N=g.node('VertexNormalWS',-1260,730), V=view, Seconds=g.node('Time',-1260,980)),
-                   'Span Density Radius Stretch Scatter Reach Speed')
+          N=g.node('VertexNormalWS',-1260,730), V=view, World=world, Seconds=g.node('Time',-1260,980)),
+                   'Span Density Radius Stretch Scatter Reach Speed PointCloud Signal City Style Layer GaussianEdge Clock Brush Hit0 Hit1 Hit2 Pressure')
     wire(pos, PROP.MP_WORLD_POSITION_OFFSET)
     out = g.custom('Afterimage  /  corona and particles',-520,-820,'Air.hlsl', """
-return aiOutput > .5 ? float3(0,0,0) :
-    AI_AirLight(aiUV,aiSeed,aiN,aiV,aiMask.rgb,aiSplatTint.rgb,aiArcTint.rgb,
-        aiSignal,aiIntensity,aiSoftness,aiEdgeWidth,aiVoltage,aiSpeed,aiSeconds);
+float3 base=AI_AirLight(aiUV,aiSeed,aiN,aiV,aiMask.rgb,aiSplatTint.rgb,aiArcTint.rgb,
+        aiSignal,aiIntensity,aiSoftness,aiEdgeWidth,aiVoltage,aiSpeed,aiClock<0?aiSeconds:aiClock,aiPointCloud,aiDensity);
+return AI_DisplayLight(base,aiUV,aiSeed,aiN,aiV,aiSplatTint.rgb,aiLayer,aiGaussianEdge,
+    aiStyle,aiCity,aiSignal,aiIntensity,saturate(aiPointCloud)*saturate(aiSignal),aiOutput,aiMask.r);
 """, dict(UV=g.node('TextureCoordinate',-1260,-1620,coordinate_index=0),
           Seed=g.node('TextureCoordinate',-1260,-1510,coordinate_index=1),
           N=g.node('PixelNormalWS',-1260,-1400), V=g.node('CameraVectorWS',-1260,-1290),
           Seconds=g.node('Time',-1260,-1180),
           Mask=g.texture('Control',-1260,-1050,g.node('TextureCoordinate',-1660,-1050,coordinate_index=2))),
-                   'Signal SplatTint Intensity Softness EdgeWidth ArcTint Voltage Speed Output')
+                   'Signal SplatTint Intensity Softness EdgeWidth ArcTint Voltage Speed Output PointCloud Density City Style Layer GaussianEdge Clock')
     wire(out, PROP.MP_EMISSIVE_COLOR)
     g.finish(air=True)
 

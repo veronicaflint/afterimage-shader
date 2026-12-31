@@ -5,6 +5,7 @@
 *.unity whitespace=-trailing-space
 *.uasset binary
 *.umap binary
+*.bytes binary
 *.unitypackage binary
 *.png binary
 *.jpg binary

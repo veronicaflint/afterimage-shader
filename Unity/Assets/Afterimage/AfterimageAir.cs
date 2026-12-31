@@ -11,8 +11,8 @@ namespace Afterimage
         [Range(100, 100000)] public int samples = 26000;
         public int seed = 22;
         Mesh source, cloud;
-        Material air;
-        GameObject layer;
+        Material air, halo;
+        GameObject layer, haloLayer;
         MeshRenderer surface;
         int count, bakedSeed;
 
@@ -25,6 +25,11 @@ namespace Afterimage
         void OnDisable()
         {
             if (layer) layer.SetActive(false);
+            if (haloLayer) haloLayer.SetActive(false);
+            Release(haloLayer);
+            Release(halo);
+            haloLayer = null;
+            halo = null;
             Release(layer);
             Release(air);
             Release(cloud);
@@ -57,16 +62,24 @@ namespace Afterimage
             if (!template) throw new InvalidOperationException("Missing Resources/AfterimageAir material.");
             cloud = SampleMesh(source, Mathf.Clamp(count, 1, 100000), seed);
             air = new Material(template) { hideFlags = HideFlags.HideAndDontSave };
-            layer = new GameObject("Afterimage • Air") { hideFlags = HideFlags.HideAndDontSave };
-            layer.transform.SetParent(transform, false);
-            layer.AddComponent<MeshFilter>().sharedMesh = cloud;
-            var renderer = layer.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = air;
+            layer = DrawLayer("Air", air);
+            halo = new Material(template) { hideFlags = HideFlags.HideAndDontSave };
+            haloLayer = DrawLayer("Gaussian edge", halo);
+            Sync();
+        }
+
+        GameObject DrawLayer(string label, Material material)
+        {
+            var child = new GameObject("Afterimage • " + label) { hideFlags = HideFlags.HideAndDontSave };
+            child.transform.SetParent(transform, false);
+            child.AddComponent<MeshFilter>().sharedMesh = cloud;
+            var renderer = child.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            Sync();
+            return child;
         }
 
         void LateUpdate()
@@ -83,12 +96,23 @@ namespace Afterimage
             var mat = surface.sharedMaterial;
             bool visible = surface.enabled && mat && mat.shader.name == "Afterimage/Surface" &&
                 mat.GetFloat("_Output") < .5f && mat.GetFloat("_Signal") > 0 &&
-                (mat.GetFloat("_Voltage") > 0 || mat.GetFloat("_Intensity") > 0);
+                (mat.GetFloat("_Voltage") > 0 || mat.GetFloat("_Intensity") > 0 ||
+                 mat.GetFloat("_PointCloud") > 0);
             layer.layer = gameObject.layer;
             layer.SetActive(visible);
+            haloLayer.layer = gameObject.layer;
+            bool showHalo = visible && mat.GetFloat("_GaussianEdge") > 0 &&
+                mat.GetFloat("_Intensity") > 0 && mat.GetFloat("_PointCloud") < 1;
+            haloLayer.SetActive(showHalo);
             if (!visible) return;
             air.CopyMatchingPropertiesFromMaterial(mat);
             air.renderQueue = (int)RenderQueue.Transparent;
+            if (showHalo)
+            {
+                halo.CopyMatchingPropertiesFromMaterial(mat);
+                halo.SetFloat("_Layer", 1);
+                halo.renderQueue = (int)RenderQueue.Transparent;
+            }
             var bounds = source.bounds;
             bounds.Expand(2 * Mathf.Abs(mat.GetFloat("_Span")));
             cloud.bounds = bounds;

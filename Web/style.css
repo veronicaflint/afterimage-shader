@@ -88,3 +88,58 @@ header,.edit{padding:0;align-self:stretch}
 .copy{padding:0}.story figure{margin:18px auto 22px}
 figcaption{font-size:13px}figcaption em{font-size:15px}
 }
+.view{align-self:start}
+.control label{width:105px}
+.gesture,.styles,.study,.scan,.motion,.zoom{display:flex;align-items:center}
+.gesture{justify-content:space-between;gap:5px;margin:-8px 0 5px;pointer-events:auto}
+.gesture button,.styles button,.study button,.scan button{font-size:13px;min-height:34px}
+.zoom button,.motion button{padding:0 8px}
+.zoom button:not(#fit){font-size:20px;min-width:30px}
+#fit{min-width:55px;font-variant-numeric:tabular-nums}
+.motion button[aria-pressed=true],.study button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}
+canvas.brushing{cursor:crosshair;touch-action:none}
+.study{border-bottom:1px solid var(--rule);margin-bottom:6px;padding-bottom:5px;gap:6px}
+.study span{width:105px;color:var(--soft)}
+.study button{flex:1}
+.caption,.scan{font-size:13px;color:var(--soft);line-height:1.42}
+.caption{margin:4px 0 8px}
+.styles{gap:6px;margin:4px 0 9px}
+.styles button{flex:1;position:relative;border-bottom:2px solid var(--rule);padding:6px 0}
+.styles button:before{content:'';display:block;margin:0 auto 4px;height:16px;width:52px;background:radial-gradient(circle,#65d9cb 1px,transparent 1.6px) 0 1px/7px 5px}
+.styles button:nth-child(2):before{background:linear-gradient(#ff9939,#40f8af,#458cff);mask:radial-gradient(circle,#000 1px,transparent 1.3px) 0 0/4px 5px}
+.styles button:nth-child(3):before{background:linear-gradient(120deg,#ff6945,#ed69bd,#7263ff);mask:repeating-linear-gradient(#000 0 3px,transparent 3px 4px),repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 4px);mask-composite:intersect}
+.styles button:last-child:before{background:radial-gradient(#effcff 0,#aebcda 1px,transparent 2.3px) 0 0/6px 6px;mask:linear-gradient(90deg,#ffffff47,#fff,#ffffff47)}
+.styles button[aria-pressed=true]{border-color:var(--gold)}
+.scan{justify-content:space-between}
+.scan button{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.scan span{font-variant-numeric:tabular-nums}
+@media(max-width:860px){
+  .view{align-self:stretch}
+  .gesture{margin:1px 0 0}
+  .control label,.study span{width:94px}
+  .study{gap:2px}
+  .tools,.shapes{gap:12px}
+  .zoom button,.motion button{padding:0 6px}
+}
+@media(max-width:440px){
+  .gesture{flex-wrap:wrap}
+  #hint{order:3;flex-basis:100%;margin-bottom:4px}
+  .tools,.shapes{gap:9px}
+  .actions{padding-left:8px}
+  .study button,.study span,.styles button{font-size:12px}
+  .study span{width:79px}
+}
+/* Keep the active model in sight while reaching the lower controls. */
+@media(max-width:860px) and (min-height:590px){
+  .view{position:sticky;top:0;background:var(--base);z-index:1;border-bottom:1px solid var(--rule)}
+  #stage{max-width:min(440px,42svh)}
+  .edit{scroll-margin-top:calc(44svh + 100px)}
+  .edit :is(button,input,select,summary){scroll-margin-top:calc(44svh + 100px)}
+}
+@media(max-width:400px){
+  .tools{gap:13px}.shapes{gap:12px}
+  .zoom button:not(#fit){min-width:33px}
+}
+@media(max-width:320px){
+  .tools,.shapes{gap:8px}
+}
